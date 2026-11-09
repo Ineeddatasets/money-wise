@@ -1,0 +1,145 @@
+// Money Wise data model.
+// Money is stored as integer minor units (centavos) to avoid floating-point drift.
+// Runs on Postgres (Supabase): DATABASE_URL is the pooled connection the app uses,
+// DIRECT_URL the direct one that migrations need.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  currency     String   @default("PHP")
+  timezone     String   @default("Asia/Manila")
+  createdAt    DateTime @default(now())
+
+  // Profile picture, resized in the browser before upload and stored in the database
+  // so it works the same on SQLite locally and Postgres in production.
+  avatar          Bytes?
+  avatarType      String?
+  avatarUpdatedAt DateTime?
+
+  categories     Category[]
+  transactions   Transaction[]
+  budgets        Budget[]
+  goals          Goal[]
+  recurringRules RecurringRule[]
+  insights       Insight[]
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  icon      String   @default("🏷️")
+  type      String // "income" | "expense"
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions   Transaction[]
+  budgets        Budget[]
+  recurringRules RecurringRule[]
+
+  @@unique([userId, name, type])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  categoryId  String
+  type        String // "income" | "expense"
+  amount      Int // minor units, always positive
+  date        DateTime // calendar date stored as UTC midnight
+  note        String   @default("")
+  merchant    String   @default("")
+  recurringId String?
+  createdAt   DateTime @default(now())
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  recurring RecurringRule? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([userId, categoryId, date])
+}
+
+model Budget {
+  id          String @id @default(cuid())
+  userId      String
+  categoryId  String
+  limitAmount Int
+  month       String // "YYYY-MM"
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId, month])
+}
+
+model Goal {
+  id           String    @id @default(cuid())
+  userId       String
+  name         String
+  icon         String    @default("🎯")
+  targetAmount Int
+  savedAmount  Int       @default(0)
+  deadline     DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+}
+
+model GoalContribution {
+  id     String   @id @default(cuid())
+  goalId String
+  amount Int // negative for withdrawals
+  date   DateTime
+  note   String   @default("")
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, date])
+}
+
+model RecurringRule {
+  id         String   @id @default(cuid())
+  userId     String
+  categoryId String
+  type       String // "income" | "expense"
+  amount     Int
+  note       String   @default("")
+  frequency  String // "weekly" | "monthly"
+  nextDate   DateTime
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+}
+
+model Insight {
+  id        String   @id @default(cuid())
+  userId    String
+  month     String // "YYYY-MM"
+  report    String // JSON: the coach report shown to the user
+  facts     String // JSON: the computed facts the report was written from
+  source    String // "ai" | "template"
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+}

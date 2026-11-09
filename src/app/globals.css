@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+/* Dark mode follows the OS unless the user picks a theme (data-theme on <html>). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  Money Wise design tokens.
+  Neutrals: cool graphite. One accent: cobalt (also chart series 1, validated with the
+  orange series 2 for colour-blind separation in both modes). Status colours are reserved
+  for budget state and always ship with an icon and a label.
+  Shape rule: containers 20px, controls 12px, chips and tags full pill.
+*/
+:root {
+  color-scheme: light;
+  --page: #f1f2f4;
+  --surface: #fbfbfc;
+  --surface-2: #eceef1;
+  --surface-3: #e2e5ea;
+  --ink: #0f1218;
+  --ink-2: #4a5160;
+  --muted: #687080;
+  --grid: #e3e5ea;
+  --axis: #c5c9d1;
+  --line: rgba(15, 18, 24, 0.08);
+  --line-strong: rgba(15, 18, 24, 0.14);
+
+  --accent: #2f55d4;
+  --accent-hover: #2647b8;
+  --accent-ink: #f6f8ff;
+  --accent-soft: rgba(47, 85, 212, 0.09);
+  --accent-text: #2a4cc2;
+
+  /* Primary buttons are ink, not accent: the accent is kept for meaning (links, focus, data). */
+  --button: #0f1218;
+  --button-hover: #262b35;
+  --button-ink: #f6f7f9;
+
+  --series-1: #2f55d4;
+  --series-2: #eb6834;
+  --series-muted: #c5c9d1;
+
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+  --good-text: #006b1f;
+  --warning-text: #8a5a00;
+  --critical-text: #b42318;
+  --good-soft: #e5f4e8;
+  --warning-soft: #fcf1d6;
+  --critical-soft: #fbe8e8;
+
+  --shadow-card: 0 1px 0 rgba(15, 18, 24, 0.03), 0 12px 32px -18px rgba(23, 32, 64, 0.18);
+  --shadow-pop: 0 1px 0 rgba(15, 18, 24, 0.04), 0 24px 48px -20px rgba(23, 32, 64, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0c0f;
+    --surface: #14161b;
+    --surface-2: #1b1e25;
+    --surface-3: #242832;
+    --ink: #eef0f4;
+    --ink-2: #b3b9c5;
+    --muted: #8b92a0;
+    --grid: #22252d;
+    --axis: #353a45;
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.13);
+    --accent: #6a87f8;
+    --accent-hover: #8299fa;
+    --accent-ink: #0b1030;
+    --accent-soft: rgba(106, 135, 248, 0.13);
+    --accent-text: #8ea3fb;
+    --button: #eef0f4;
+    --button-hover: #ffffff;
+    --button-ink: #0f1218;
+    --series-1: #6a87f8;
+    --series-2: #d95926;
+    --series-muted: #464b57;
+    --good-text: #3ccf5a;
+    --warning-text: #fab219;
+    --critical-text: #f07272;
+    --good-soft: rgba(12, 163, 12, 0.14);
+    --warning-soft: rgba(250, 178, 25, 0.13);
+    --critical-soft: rgba(208, 59, 59, 0.16);
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+    --shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 28px 56px -24px rgba(0, 0, 0, 0.8);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0c0f;
+  --surface: #14161b;
+  --surface-2: #1b1e25;
+  --surface-3: #242832;
+  --ink: #eef0f4;
+  --ink-2: #b3b9c5;
+  --muted: #8b92a0;
+  --grid: #22252d;
+  --axis: #353a45;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.13);
+  --accent: #6a87f8;
+  --accent-hover: #8299fa;
+  --accent-ink: #0b1030;
+  --accent-soft: rgba(106, 135, 248, 0.13);
+  --accent-text: #8ea3fb;
+  --button: #eef0f4;
+  --button-hover: #ffffff;
+  --button-ink: #0f1218;
+  --series-1: #6a87f8;
+  --series-2: #d95926;
+  --series-muted: #464b57;
+  --good-text: #3ccf5a;
+  --warning-text: #fab219;
+  --critical-text: #f07272;
+  --good-soft: rgba(12, 163, 12, 0.14);
+  --warning-soft: rgba(250, 178, 25, 0.13);
+  --critical-soft: rgba(208, 59, 59, 0.16);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  --shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 28px 56px -24px rgba(0, 0, 0, 0.8);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), system-ui, sans-serif;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-grid: var(--grid);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-button: var(--button);
+  --color-button-hover: var(--button-hover);
+  --color-button-ink: var(--button-ink);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-muted: var(--series-muted);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-critical: var(--critical);
+  --color-good-text: var(--good-text);
+  --color-warning-text: var(--warning-text);
+  --color-critical-text: var(--critical-text);
+  --color-good-soft: var(--good-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-critical-soft: var(--critical-soft);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html,
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* Lucide icons: one stroke weight everywhere. */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+/*
+  Type scale. Display sizes use Bricolage Grotesque (optical sizing on);
+  everything else uses Geist.
+*/
+@utility t-hero {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.6rem, 2rem + 3.2vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+@utility t-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 1.6rem + 1.2vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+@utility t-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+@utility t-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+@utility t-figure {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.875rem;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+@utility t-figure-xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.75rem, 2.2rem + 2.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+@utility t-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grid items may shrink below their content's width (long names, selects), so phones never scroll sideways. */
+main .grid > * {
+  min-width: 0;
+}
+
+/* Recharts focus outline would draw a box around the whole chart on click. */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* Motion: entrance and scroll reveals, only when the user hasn't asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .rise {
+    animation: rise 0.7s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+  .press {
+    transition: transform 0.15s var(--ease-out-expo), background-color 0.2s, color 0.2s, box-shadow 0.2s;
+  }
+  .press:active {
+    transform: scale(0.98);
+  }
+}
